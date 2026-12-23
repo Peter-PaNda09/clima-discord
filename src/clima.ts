@@ -17,7 +17,7 @@ function withCache(response: Response, cache: boolean): Response {
   });
 }
 
-/** Vercel Web Standard Function: GET /api/clima?cidade=Uberlandia */
+/** Vercel Web Standard Function: GET /api/clima?cidade=Florianopolis */
 export async function GET(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const wantsJSON = url.searchParams.get("format") === "json";

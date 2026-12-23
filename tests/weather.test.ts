@@ -7,10 +7,10 @@ import {GET} from "../src/clima.js";
 import {writeFile} from "node:fs/promises";
 
 test("Busca aceita acentos, cidades compostas e UF",()=>{
-  assert.equal(normalize("Uberlândia"),"uberlandia");
+  assert.equal(normalize("Florianópolis"),"florianopolis");
   assert.deepEqual(parseCity("  São   Paulo, SP "),{name:"São Paulo",qualifiers:["SP"]});
-  const locations=[{id:2,name:"Uberlândia",admin1:"São Paulo",country_code:"BR",latitude:0,longitude:0}, demo.location];
-  assert.equal(selectLocation(locations,"Uberlandia",["MG"])?.id,1);
+  const locations=[{id:2,name:"Florianópolis",admin1:"São Paulo",country_code:"BR",latitude:0,longitude:0}, demo.location];
+  assert.equal(selectLocation(locations,"Florianopolis",["SC"])?.id,1);
 });
 test("Validação e descrição / valores ausentes",()=>{
   assert.throws(()=>parseCity(""));

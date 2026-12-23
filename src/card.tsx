@@ -117,7 +117,7 @@ export function renderError(message: string) {
       <div style={{...column,width:668,borderLeft:"6px solid #e9b55b",paddingLeft:20}}>
       <div style={{fontSize:26,color:palette.warm,fontWeight:700}}>CLIMA • AVISO</div>
       <div style={{fontSize:32,fontWeight:700,marginTop:16}}>{message}</div>
-      <div style={{fontSize:21,color:palette.muted,marginTop:18}}>Exemplo: !clima Uberlândia, MG</div>
+      <div style={{fontSize:21,color:palette.muted,marginTop:18}}>Exemplo: !clima Florianópolis, SC</div>
       </div>
     </div>,{width:760,height:260,headers:{"Cache-Control":"no-store"}}
   );

@@ -52,7 +52,7 @@ async function getJSON<T>(url: URL): Promise<T> {
 
 export function parseCity(raw: string | null) {
   const city = (raw ?? "").trim().replace(/\s+/g, " ");
-  if (city.length < 2) throw new WeatherError(400, "Informe uma cidade. Exemplo: Uberlândia, MG.");
+  if (city.length < 2) throw new WeatherError(400, "Informe uma cidade. Exemplo: Florianópolis, SC.");
   if (city.length > 100) throw new WeatherError(400, "O nome da cidade deve ter até 100 caracteres.");
   const parts = city.split(",").map(s => s.trim());
   if (parts.length > 3 || parts.some(s => !s)) throw new WeatherError(400, "Use Cidade ou Cidade, Estado.");

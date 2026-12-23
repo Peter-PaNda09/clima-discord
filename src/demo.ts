@@ -1,7 +1,8 @@
 import type { WeatherReport } from "./weather.js";
 /** Dados fixos e fictícios para testes de layout, nunca usados como previsão real. */
 export const demo: WeatherReport = {
-  location: {id: 1, name: "Uberlândia", latitude: -18.91, longitude: -48.28, admin1: "Minas Gerais", country: "Brasil", country_code:"BR"},
+  location: {  id: 1,  name: "Florianópolis",  latitude: -27.59,  longitude: -48.55,  admin1: "Santa Catarina", country: "Brasil",  country_code: "BR"
+},
   weather: {
     timezone: "America/Sao_Paulo", 
     current: {time:"2026-12-23T17:00",temperature_2m:32,apparent_temperature:35,relative_humidity_2m:68,wind_speed_10m:12,weather_code:2,is_day:1},

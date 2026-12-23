@@ -53,7 +53,7 @@ async function getJSON(url) {
 }
 function parseCity(raw) {
   const city = (raw ?? "").trim().replace(/\s+/g, " ");
-  if (city.length < 2) throw new WeatherError(400, "Informe uma cidade. Exemplo: Uberl\xE2ndia, MG.");
+  if (city.length < 2) throw new WeatherError(400, "Informe uma cidade. Exemplo: Florian\xF3polis, SC.");
   if (city.length > 100) throw new WeatherError(400, "O nome da cidade deve ter at\xE9 100 caracteres.");
   const parts = city.split(",").map((s) => s.trim());
   if (parts.length > 3 || parts.some((s) => !s)) throw new WeatherError(400, "Use Cidade ou Cidade, Estado.");
@@ -252,7 +252,7 @@ function renderError(message) {
     /* @__PURE__ */ jsx("div", { style: { ...column, width: "100%", height: "100%", backgroundColor: palette.bg, color: palette.white, alignItems: "center", justifyContent: "center", fontFamily: "sans-serif" }, children: /* @__PURE__ */ jsxs("div", { style: { ...column, width: 668, borderLeft: "6px solid #e9b55b", paddingLeft: 20 }, children: [
       /* @__PURE__ */ jsx("div", { style: { fontSize: 26, color: palette.warm, fontWeight: 700 }, children: "CLIMA \u2022 AVISO" }),
       /* @__PURE__ */ jsx("div", { style: { fontSize: 32, fontWeight: 700, marginTop: 16 }, children: message }),
-      /* @__PURE__ */ jsx("div", { style: { fontSize: 21, color: palette.muted, marginTop: 18 }, children: "Exemplo: !clima Uberl\xE2ndia, MG" })
+      /* @__PURE__ */ jsx("div", { style: { fontSize: 21, color: palette.muted, marginTop: 18 }, children: "Exemplo: !clima Florian\xF3polis, SC" })
     ] }) }),
     { width: 760, height: 260, headers: { "Cache-Control": "no-store" } }
   );
