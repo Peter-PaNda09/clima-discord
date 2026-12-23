@@ -1,0 +1,9 @@
+node_modules/
+.vercel/
+.env*
+preview.png
+error-preview.png
+coverage/
+live-preview.png
+
+.vercel
