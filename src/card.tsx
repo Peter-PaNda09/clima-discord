@@ -2,6 +2,9 @@ import React from "react";
 import { ImageResponse } from "@vercel/og";
 import { describeWeather, rounded, weekday, type WeatherReport } from "./weather.js";
 
+export const CARD_WIDTH = 760;
+export const CARD_HEIGHT = 826;
+
 const palette = {
   bg:"#121b30", panel:"#202f49", white:"#f6f8ff", muted:"#afc2dc",
   blue:"#93c5fd", sun:"#fbbf24", line:"#344760", warm:"#fbbf24",
@@ -107,7 +110,7 @@ export function renderWeather({location,weather}: WeatherReport, isDemo=false) {
       </div>
       </div>
     </div>,
-    {width:760,height:826,headers:{"Cache-Control":isDemo?"no-store":"public, max-age=60, s-maxage=600, stale-while-revalidate=60"}}
+    {width:CARD_WIDTH,height:CARD_HEIGHT,headers:{"Cache-Control":isDemo?"no-store":"public, max-age=60, s-maxage=600, stale-while-revalidate=60"}}
   );
 }
 
@@ -119,6 +122,6 @@ export function renderError(message: string) {
       <div style={{fontSize:32,fontWeight:700,marginTop:16}}>{message}</div>
       <div style={{fontSize:21,color:palette.muted,marginTop:18}}>Exemplo: !clima Florianópolis, SC</div>
       </div>
-    </div>,{width:760,height:260,headers:{"Cache-Control":"no-store"}}
+    </div>,{width:CARD_WIDTH,height:CARD_HEIGHT,headers:{"Cache-Control":"no-store"}}
   );
 }

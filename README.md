@@ -8,7 +8,8 @@ API independente de Discord em TypeScript que consulta o Open-Meteo e gera cart�
 - Consulta por nome da cidade e, opcionalmente, UF/estado/país após vírgula. Ex.: `Florianópolis, SC`, `Curitiba, PR`, `São Paulo, BR`.
 - Preferência por resultados brasileiros quando existem cidades homônimas. Para resultados ambíguos, especifique o estado ou país.
 - Ícones vetoriais próprios, renderizados diretamente no PNG; nenhuma chave ou fonte remota.
-- Mensagens de erro em PNG para poderem aparecer no embed.
+- Mensagens de erro em PNG com as mesmas dimensões da previsão (760 × 826), sem cache, para evitar distorções no embed.
+- PNG completo e validado antes do envio, com Content-Length; suporte a GET e HEAD.
 - Cache HTTP de 10 minutos no CDN da Vercel para previsões; erros não são armazenados pela nossa API.
 - Página inicial para testar a API e copiar a URL da tag.
 
@@ -96,7 +97,7 @@ Mantenha a tag `clima` que já funciona. No painel, configure:
 **Image URL:** (substitua o domínio pelo alias de produção real)
 
 ```text
-https://SEU-PROJETO.vercel.app/api/clima?cidade={urlencode(+):{args}}
+https://SEU-PROJETO.vercel.app/api/clima?cidade={urlencode(+):{args}}&v={math:trunc({unix}/600)}&rev=2
 ```
 
 **Footer:**
@@ -114,6 +115,8 @@ Solicitado por {user} • Dados meteorológicos: Open-Meteo.com
 **URL do título (opcional):** `https://open-meteo.com/`
 
 Teste `!clima Florianópolis, SC`, `!clima São Paulo`, `!clima Curitiba` e `!clima`. O último deve retornar somente o aviso da tag. O serviço também retorna imagem de erro amigável para cidades inexistentes.
+
+O parâmetro v muda a URL a cada 10 minutos; rev identifica a revisão do formato da imagem. O cabeçalho X-Clima-Result distingue previsão (ok) de aviso (warning); Server-Timing indica os tempos de consulta e renderização, quando presentes.
 
 O Discord pode manter uma cópia da imagem no proxy por mais tempo que nosso cache de 10 minutos. O rodapé do cartão indica a data e hora local dos dados do modelo para facilitar a conferência. Não use para decisões que dependam de alertas meteorológicos oficiais.
 

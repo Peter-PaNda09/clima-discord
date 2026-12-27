@@ -13,6 +13,6 @@
 <p>Dados meteorológicos por <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo.com</a>.</p>
 </main><script>
 const form=document.getElementById('form'),city=document.getElementById('city'),img=document.getElementById('card'),status=document.getElementById('status'),url=document.getElementById('url');
-url.textContent=location.origin+'/api/clima?cidade={urlencode(+):{args}}';
+url.textContent=location.origin+'/api/clima?cidade={urlencode(+):{args}}&v={math:trunc({unix}/600)}&rev=2';
 form.addEventListener('submit',e=>{e.preventDefault();img.hidden=true;status.textContent='Consultando previsão…';img.onload=()=>{img.hidden=false;status.textContent='Consulta finalizada.'};img.onerror=()=>{status.textContent='Não foi possível carregar a imagem. Verifique a API.'};img.src='/api/clima?cidade='+encodeURIComponent(city.value.trim())});
 </script></body></html>

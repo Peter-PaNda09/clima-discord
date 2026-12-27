@@ -21,7 +21,7 @@ test("Validação e descrição / valores ausentes",()=>{
   assert.equal(weekday("2026-12-25",2),"sex");
 });
 test("Render do card e aviso: PNG de verdade", async()=>{
-  for(const [response,file,width,height] of [[renderWeather(demo,true),"preview.png",760,826],[renderError("Cidade não encontrada. Confira o nome ou informe também o estado."),"error-preview.png",760,260]] as const){
+  for(const [response,file,width,height] of [[renderWeather(demo,true),"preview.png",760,826],[renderError("Cidade não encontrada. Confira o nome ou informe também o estado."),"error-preview.png",760,826]] as const){
     assert.equal(response.headers.get("content-type"),"image/png");
     const buffer=Buffer.from(await response.arrayBuffer());
     assert.equal(buffer.subarray(0,8).toString("hex"),"89504e470d0a1a0a");

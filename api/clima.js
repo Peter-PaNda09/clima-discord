@@ -118,6 +118,8 @@ var weekday = (date, index) => index === 0 ? "Hoje" : index === 1 ? "Amanh\xE3" 
 // src/card.tsx
 import { ImageResponse } from "@vercel/og";
 import { jsx, jsxs } from "react/jsx-runtime";
+var CARD_WIDTH = 760;
+var CARD_HEIGHT = 826;
 var palette = {
   bg: "#121b30",
   panel: "#202f49",
@@ -244,7 +246,7 @@ function renderWeather({ location, weather }, isDemo = false) {
         /* @__PURE__ */ jsx("div", { children: "Open-Meteo.com" })
       ] })
     ] }) }),
-    { width: 760, height: 826, headers: { "Cache-Control": isDemo ? "no-store" : "public, max-age=60, s-maxage=600, stale-while-revalidate=60" } }
+    { width: CARD_WIDTH, height: CARD_HEIGHT, headers: { "Cache-Control": isDemo ? "no-store" : "public, max-age=60, s-maxage=600, stale-while-revalidate=60" } }
   );
 }
 function renderError(message) {
@@ -254,7 +256,7 @@ function renderError(message) {
       /* @__PURE__ */ jsx("div", { style: { fontSize: 32, fontWeight: 700, marginTop: 16 }, children: message }),
       /* @__PURE__ */ jsx("div", { style: { fontSize: 21, color: palette.muted, marginTop: 18 }, children: "Exemplo: !clima Florian\xF3polis, SC" })
     ] }) }),
-    { width: 760, height: 260, headers: { "Cache-Control": "no-store" } }
+    { width: CARD_WIDTH, height: CARD_HEIGHT, headers: { "Cache-Control": "no-store" } }
   );
 }
 
@@ -266,19 +268,35 @@ function withCache(response, cache) {
     "Vercel-CDN-Cache-Control",
     cache ? "public, s-maxage=600, stale-while-revalidate=60" : "no-store"
   );
+  headers.set("X-Clima-Result", cache ? "ok" : "warning");
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
     headers
   });
 }
+async function completePNG(image, cache) {
+  const bytes = await image.arrayBuffer();
+  const data = Buffer.from(bytes);
+  if (data.length < 45 || data.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a" || data.toString("ascii", 12, 16) !== "IHDR" || data.readUInt32BE(16) !== CARD_WIDTH || data.readUInt32BE(20) !== CARD_HEIGHT || data.subarray(-12).toString("hex") !== "0000000049454e44ae426082") {
+    throw new Error("PNG incompleto ou com dimens\xF5es inesperadas");
+  }
+  const headers = new Headers(image.headers);
+  headers.set("Content-Type", "image/png");
+  headers.set("Content-Length", String(bytes.byteLength));
+  return withCache(new Response(bytes, { status: image.status, headers }), cache);
+}
 async function GET(request) {
+  const start = performance.now();
   const url = new URL(request.url);
   const wantsJSON = url.searchParams.get("format") === "json";
   try {
     const report = await getReport(url.searchParams.get("cidade"));
+    const reportTime = performance.now() - start;
     if (wantsJSON) return withCache(Response.json(report), true);
-    return withCache(renderWeather(report), true);
+    const response = await completePNG(renderWeather(report), true);
+    response.headers.set("Server-Timing", `report;dur=${Math.round(reportTime)}, render;dur=${Math.round(performance.now() - start - reportTime)}`);
+    return response;
   } catch (error) {
     const known = error instanceof WeatherError;
     const message = known ? error.message : "N\xE3o foi poss\xEDvel gerar a previs\xE3o. Tente novamente.";
@@ -289,9 +307,20 @@ async function GET(request) {
         false
       );
     }
-    return withCache(renderError(message), false);
+    const response = await completePNG(renderError(message), false);
+    response.headers.set("Server-Timing", `warning;dur=${Math.round(performance.now() - start)}`);
+    return response;
   }
 }
+async function HEAD(request) {
+  const response = await GET(request);
+  return new Response(null, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers
+  });
+}
 export {
-  GET
+  GET,
+  HEAD
 };
