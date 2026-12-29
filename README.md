@@ -1,160 +1,175 @@
-# Clima Discord
+# Clima Discord · v1.2.0
 
-API independente de Discord em TypeScript que consulta o Open-Meteo e gera cartões PNG de 760 × 826 pixels para usar em tags do Carl-bot. Não é necessário criar um bot nem obter chaves de API.
+API independente em TypeScript que consulta o Open-Meteo e gera cartões PNG em português para tags do Carl-bot. Não precisa de um bot próprio nem de chaves de API.
 
 ## Recursos
 
-- Card escuro em português, com temperatura atual, sensação térmica, ícone meteorológico, umidade, vento, chance de precipitação e previsão de cinco dias (incluindo hoje).
-- Consulta por nome da cidade e, opcionalmente, UF/estado/país após vírgula. Ex.: `Florianópolis, SC`, `Curitiba, PR`, `São Paulo, BR`.
-- Preferência por resultados brasileiros quando existem cidades homônimas. Para resultados ambíguos, especifique o estado ou país.
-- Ícones vetoriais próprios, renderizados diretamente no PNG; nenhuma chave ou fonte remota.
-- Mensagens de erro em PNG com as mesmas dimensões da previsão (760 × 826), sem cache, para evitar distorções no embed.
-- PNG completo e validado antes do envio, com Content-Length; suporte a GET e HEAD.
-- Cache HTTP de 10 minutos no CDN da Vercel para previsões; erros não são armazenados pela nossa API.
-- Página inicial para testar a API e copiar a URL da tag.
+- Temperatura, sensação térmica, umidade, vento, chance de precipitação e previsão de cinco dias.
+- Temas dinâmicos para calor, frio, chuva, tempestade, céu nublado, dia e noite, além de temas manuais.
+- Ícones meteorológicos vetoriais próprios e três layouts.
+- Memes para calor, frio e chuva forte, locais no desenvolvimento e armazenados em Vercel Blob privado na produção.
+- Busca por cidade e, opcionalmente, UF/estado/país após vírgula. Ex.: `Florianópolis, SC`, `Curitiba, PR`, `São Paulo, BR`.
+- Preferência por resultados brasileiros quando existem cidades homônimas; especifique o estado/país para buscas ambíguas.
+- Suporte a GET e HEAD, PNG validado antes do envio, Content-Length e cache HTTP de 10 minutos no CDN. Avisos sem cache e com as mesmas dimensões da previsão de cada layout.
 
-## 1. Pré-requisitos
+## 1. Desenvolvimento local
 
-Instale o [Node.js 24 LTS](https://nodejs.org/) e confirme no terminal:
-
-```powershell
-node -v
-npm -v
-```
-
-Extraia o ZIP em uma pasta de sua preferência. Abra um terminal **dentro da pasta clima-discord**, onde está o package.json. No Visual Studio Code, use Terminal > New Terminal.
+Instale o Node.js 24 LTS. No terminal da pasta que contém o package.json:
 
 ```powershell
-npm ci
-npm run check
-npm test
-npm run build
-npm run dev
+npm.cmd ci
+npm.cmd run check
+npm.cmd test
+npm.cmd run build
+npm.cmd run dev
 ```
 
-Acesse (copie e cole a URL no navegador):
-
-```text
-http://localhost:3000
-```
-
-A página oferece uma caixa de pesquisa de cidades. Você também pode testar diretamente a API:
+Abra `http://localhost:3000` para consultar cidades e copiar a URL do Carl-bot. Exemplos:
 
 ```text
 http://localhost:3000/api/clima?cidade=Florianopolis%2C+SC
 http://localhost:3000/api/clima?cidade=Sao+Paulo&format=json
-http://localhost:3000/demo.png
+http://localhost:3000/demo.png?cenario=calor&layout=meme
+http://localhost:3000/demo.png?cenario=frio&layout=compacto
+http://localhost:3000/demo.png?cenario=noite
+http://localhost:3000/demo.png?cenario=chuva-forte&layout=meme
+http://localhost:3000/demo.png?cenario=chuva-fraca&layout=meme
+http://localhost:3000/demo.png?cenario=calor-chuva&layout=meme
+http://localhost:3000/demo.png?cenario=frio-chuva&layout=meme
 ```
 
-O terceiro endereço gera uma imagem com dados fictícios e só existe no servidor local de desenvolvimento. Os outros dois consultam dados reais do Open-Meteo.
+O endpoint demo.png existe apenas no servidor local e usa dados fictícios. Cenários disponíveis: calor, frio, noite, chuva (forte), chuva-forte, chuva-fraca, calor-chuva, frio-chuva, tempestade, nublado e dia. Encerre o servidor com Ctrl+C. No Windows, npm.cmd evita a restrição do PowerShell sobre scripts .ps1.
 
-Se o PowerShell bloquear `npm.ps1`/ `npx.ps1`, use os executáveis `npm.cmd` e `npx.cmd` em vez de alterar a política de execução. Para encerrar o servidor local, pressione Ctrl+C.
+## 2. Personalização
 
-## 2. Publicação na Vercel (conta pessoal Hobby)
+| Parâmetro | Valores |
+| --- | --- |
+| cidade | Nome da cidade; estado/país opcional |
+| tema | auto (padrão), dia, noite, calor, frio, chuva, nublado, tempestade, escuro, claro |
+| layout | padrao (760 × 826), compacto (760 × 520), meme (760 × 826) |
+| memes | auto (padrão), off |
+| v | Identificador da janela de cache, por exemplo o número do intervalo de 10 minutos |
+| format | json para dados estruturados em vez de uma imagem |
 
-Use seu próprio navegador para autenticar sua conta da Vercel. Não é necessário compartilhar senha, código de login nem token.
+Exemplo: `/api/clima?cidade=Curitiba&tema=auto&layout=compacto&memes=off`.
 
-Na pasta do projeto, execute:
+Tema automático: tempestade tem prioridade, depois calor (temperatura atual >= 32°C) ou frio (<= 10°C), neve, chuva, noite, céu nublado/neblina e dia. Escolher um tema manual substitui somente a paleta, não as condições meteorológicas.
 
-```powershell
-npm run build
-npx vercel@latest login
-npx vercel@latest deploy --prod
-```
+### Memes
 
-No login, abra a página de autorização apresentada pelo terminal, confira a solicitação e entre na sua conta da Vercel usando o método de login habitual.
-
-No primeiro deploy, a CLI poderá perguntar: se deseja configurar/publicar o projeto, confirme; selecione o escopo **pessoal Hobby**; não vincule a um projeto existente; sugira `clima-discord` como nome; confirme a pasta atual. O preset é **Other**, com `public` como pasta de saída estática, e função JavaScript compilada em `api/clima.js`. Não precisa mudar as configurações detectadas nem adicionar variáveis de ambiente. Se o nome estiver ocupado, escolha outro.
-
-Ao final, copie o **domínio de produção estável** (o alias do projeto, não uma URL de preview que muda a cada deploy). Verifique que o domínio de produção está público para que o proxy de imagens do Discord possa acessá-lo. Não é preciso deixar o PC ligado após o deploy.
-
-Teste no navegador, substituindo o domínio de exemplo pelo seu:
+Coloque imagens que você criou ou tem autorização para usar nestas pastas:
 
 ```text
-https://SEU-PROJETO.vercel.app/api/clima?cidade=Florianopolis%2C+SC
+assets/memes/calor/calor-01.jpg
+assets/memes/calor/calor-02.png
+assets/memes/frio/frio-01.jpg
+assets/memes/chuva/chuva-01.jpg
 ```
 
-O endereço deve responder com um PNG. O plano Hobby é para uso pessoal/não comercial e possui cotas. Confira o painel de uso se o serviço começar a ter muitas consultas.
+- JPG/JPEG/PNG até 2 MiB por arquivo, 4096 px em cada lado e 12 megapixels. Recomendamos até 1200 px e 100–300 KB para manter o projeto leve. O cartão ajusta largura e altura proporcionalmente, sem cortar nem esticar a imagem.
+- São considerados até 24 arquivos por categoria. Não há downloads em tempo de execução.
+- Prioridade: calor (>= 32°C) ou frio (<= 10°C) primeiro. Com chuva forte, se não houver meme válido de temperatura, seleciona um meme de chuva. O limiar configurável em src/appearance.ts é 10 mm/h equivalentes (2,5 mm em 15 minutos). A intensidade usa a chuva líquida (rain + showers) do intervalo atual, ou precipitação total quando há código de chuva/trovoada e os acumulados líquidos estão incompletos. Não usa a probabilidade diária. Dados ausentes não ativam a categoria sem evidência de chuva. O resultado é uma estimativa do modelo, não um alerta oficial.
+- O arquivo é escolhido de forma pseudoaleatória por local e janela de cache. Pode haver repetição.
+- O layout padrao e compacto exibem um meme em miniatura quando disponível. O layout meme reserva um painel maior; imagens verticais e quadradas são organizadas ao lado da temperatura para ganhar altura. Sem meme válido, a previsão é exibida normalmente no tamanho definido.
+- A pasta assets/memes/ é para o desenvolvimento local. O .gitignore exclui os memes pessoais; apenas os arquivos de estrutura (.gitkeep e README) são versionados.
+- A produção usa Vercel Blob privado, sem URLs de imagens originais na resposta da API. O PNG meteorológico composto permanece público para funcionar no Discord.
 
-## 3. Integração com o Carl-bot
+### Configurar o Blob privado
 
-Mantenha a tag `clima` que já funciona. No painel, configure:
+1. No painel Vercel, abra o projeto clima-discord, entre em Storage, escolha Create Storage > Blob, dê um nome (ex.: clima-memes) e selecione acesso **Private**. Confira a região e o plano Hobby.
+2. Na aba Projects do armazenamento, conecte o projeto clima-discord aos ambientes Production e Development (Preview é opcional). Use OIDC, o modo padrão; não copie tokens para o código. A Vercel fornece BLOB_STORE_ID e VERCEL_OIDC_TOKEN ao projeto.
+3. Abra o terminal na raiz do projeto e instale as dependências com npm.cmd ci. Se o projeto não estiver vinculado na máquina, execute npx.cmd vercel@latest link e selecione o projeto existente. Em seguida:
 
-**Content:**
+```powershell
+npx.cmd vercel@latest env pull .env.local
+npm.cmd run memes:upload
+```
+
+O script envia imagens válidas de assets/memes/calor, frio e chuva para os respectivos prefixos memes/calor/, memes/frio/ e memes/chuva/ no Blob privado. Ignora nomes existentes por padrão e não exclui arquivos remotos. Para atualizar imagens de mesmo nome deliberadamente, use npm.cmd run memes:upload -- --overwrite (isso substitui os arquivos correspondentes). Para excluir ou administrar imagens, use o painel do Blob. Não compartilhe .env.local nem credenciais. Renove o ambiente com env pull se a credencial OIDC expirar.
+
+4. Para testar o Blob real antes de publicar, encerre o servidor local com Ctrl+C e execute:
+
+```powershell
+node --env-file=.env.local --import tsx dev.ts
+```
+
+Abra http://localhost:3000/demo.png?cenario=calor&layout=meme ou outro cenário. O comando npm.cmd run dev, sem carregar .env.local, mantém os testes locais. CLIMA_MEMES_SOURCE=local ou blob permite selecionar explicitamente a origem pelo ambiente (não pela URL). A resposta PNG de /api/clima contém X-Clima-Meme com local, blob ou none.
+
+5. Rode os testes, compile e faça commit/push **apenas do código e do package-lock.json**. Verifique git status e git ls-files -- assets/memes para garantir que nenhuma imagem pessoal é rastreada. O Vercel excluirá a pasta local dos arquivos da função. Atualize rev=5 na tag do Discord depois do deploy.
+
+### Consumo e atualização
+
+O Blob só é consultado para uma categoria de meme elegível e se memes=off não for usado. Em cada instância ativa, uma listagem para as três categorias tem cache de até 30 minutos e imagens já obtidas têm cache de até 10 minutos, limitado a 8 arquivos/8 MiB de base64. Instâncias novas têm caches próprios; o cache HTTP/Discord também pode atrasar mudanças. Ao modificar a coleção pelo painel, não é necessário novo deploy. Se não houver imagem válida ou o Blob falhar, o cartão é gerado normalmente. Não há endpoint público de listagem ou download das imagens originais. Acompanhe as cotas mensais de Blob no painel Vercel.
+
+## 3. Carl-bot
+
+Crie primeiro uma tag de teste. Mantenha o aviso de cidade obrigatória no Content:
 
 ```text
 {=():}
 {{if({args}==):blacklist(📍 Por favor, informe uma cidade! Exemplo: `!clima Florianópolis`):{server(id)}}}
-{embed(timestamp):now}
 ```
 
-**Title:**
+**Opção A — link de imagem sem embed personalizado:** acrescente ao Content, em uma nova linha, a URL a seguir. Remova todos os campos do embed e a instrução de timestamp.
 
 ```text
-🌦️ Previsão do tempo — {args}
+https://SEU-PROJETO.vercel.app/api/clima?cidade={urlencode(+):{args}}&tema=auto&layout=compacto&memes=auto&v={math:trunc({unix}/600)}&rev=5
 ```
 
-**Image URL:** (substitua o domínio pelo alias de produção real)
+O Discord pode mostrar uma prévia automática do link, dependendo do suporte do cliente e das configurações. Não é um upload de arquivo anexado e pode aparecer também como URL em texto.
 
-```text
-https://SEU-PROJETO.vercel.app/api/clima?cidade={urlencode(+):{args}}&v={math:trunc({unix}/600)}&rev=2
+**Opção B — embed minimalista:** se a prévia automática falhar, use só o aviso acima no Content e cole a URL no campo Image URL do embed. Deixe título, descrição, autor, rodapé, thumbnail e timestamp vazios. Assim o embed contém apenas o cartão.
+
+Use o domínio estável do seu projeto na Vercel. Mude layout=compacto para layout=meme ou layout=padrao se preferir. O parâmetro v muda a URL a cada dez minutos; rev=5 diferencia esta revisão dos cartões anteriores. O proxy do Discord pode manter a imagem em cache por mais tempo. Mudar rev manualmente força uma URL nova após mudanças visuais.
+
+## 4. Publicação
+
+Para um projeto já conectado ao GitHub, faça os testes e rode npm.cmd run build. Inclua api/clima.js gerado, arquivos alterados e package-lock.json no commit, sem memes pessoais ou credenciais. Envie à branch main com git push ou pelo VS Code. Confira o novo deployment na Vercel antes de testar no Discord.
+
+Para um projeto novo, é possível publicar pelo CLI:
+
+```powershell
+npm.cmd run build
+npx.cmd vercel@latest login
+npx.cmd vercel@latest deploy --prod
 ```
 
-**Footer:**
+O preset é Other, com public como pasta de saída estática. O domínio de produção deve estar público para que o Discord possa acessar as imagens. Nunca inclua node_modules, .vercel ou segredos de ambiente no Git. O plano Hobby é de uso pessoal/não comercial e possui cotas.
 
-```text
-Solicitado por {user} • Dados meteorológicos: Open-Meteo.com
-```
-
-**Footer Icon:**
-
-```text
-{user(avatar)}
-```
-
-**URL do título (opcional):** `https://open-meteo.com/`
-
-Teste `!clima Florianópolis, SC`, `!clima São Paulo`, `!clima Curitiba` e `!clima`. O último deve retornar somente o aviso da tag. O serviço também retorna imagem de erro amigável para cidades inexistentes.
-
-O parâmetro v muda a URL a cada 10 minutos; rev identifica a revisão do formato da imagem. O cabeçalho X-Clima-Result distingue previsão (ok) de aviso (warning); Server-Timing indica os tempos de consulta e renderização, quando presentes.
-
-O Discord pode manter uma cópia da imagem no proxy por mais tempo que nosso cache de 10 minutos. O rodapé do cartão indica a data e hora local dos dados do modelo para facilitar a conferência. Não use para decisões que dependam de alertas meteorológicos oficiais.
-
-## 4. Estrutura do projeto
+## 5. Estrutura
 
 ```text
 clima-discord/
-├── api/
-│   └── clima.js       # gerado por npm run build; função HTTP na Vercel
+├── api/clima.js              # função compilada
+├── assets/memes/
+│   ├── calor/
+│   ├── frio/
+│   └── chuva/                 # apenas arquivos locais ignorados pelo Git
 ├── src/
-│   ├── clima.ts       # handler HTTP original em TypeScript
-│   ├── weather.ts     # busca de cidade, previsão e tradução WMO
-│   ├── card.tsx       # layout e render PNG (@vercel/og)
-│   └── demo.ts        # dados fictícios de teste
-├── public/
-│   └── index.html     # interface de teste da API
+│   ├── clima.ts              # handler HTTP
+│   ├── weather.ts            # geocodificação e meteorologia
+│   ├── appearance.ts         # temas, layouts e regras
+│   ├── memes.ts              # validação, seleção local e ajuste de imagens
+│   ├── blob-memes.ts         # armazenamento privado, seleção e cache
+│   ├── card.tsx              # renderização PNG
+│   └── demo.ts               # dados fictícios
+├── scripts/upload-memes.ts   # importação privada via CLI
+├── public/index.html         # interface e gerador da URL
 ├── tests/
-│   └── weather.test.ts
-├── dev.ts            # servidor de desenvolvimento local
+├── dev.ts
 ├── package.json
 ├── package-lock.json
 ├── tsconfig.json
-├── vercel.json
-└── README.md
+└── vercel.json
 ```
-
-A API de geocodificação transforma o nome da cidade em coordenadas. A API de previsão retorna JSON, e o gerador transforma esses dados em uma imagem que o Carl-bot pode mostrar. A probabilidade de chuva de cada dia é a probabilidade máxima diária fornecida pelo Open-Meteo; as temperaturas diárias são máxima e mínima em °C.
-
-Para atualizar a Vercel depois de alterar o código, teste com `npm run check` e `npm test`, encerre o servidor local e execute `npm run build` e `npx vercel@latest deploy --prod` na pasta do projeto. O build agrupa os módulos TypeScript e o TSX do cartão em um único arquivo JS para evitar falhas de resolução de módulos na Vercel.
-
-GitHub é opcional; o Vercel CLI publica diretamente da pasta. Se publicar o código no GitHub, não inclua node_modules, .vercel nem segredos de ambiente.
 
 ## Fontes e limites
 
-- Open-Meteo, dados meteorológicos: https://open-meteo.com/en/docs
-- Geocodificação: https://open-meteo.com/en/docs/geocoding-api
-- Limites do plano gratuito Open-Meteo: https://open-meteo.com/en/pricing
-- Dados meteorológicos por Open-Meteo.com (CC BY 4.0, atribuição no cartão e na página). API hospedada gratuita somente para uso não comercial, sujeita a cotas.
-- Vercel Hobby: https://vercel.com/docs/plans/hobby
-- Vercel ImageResponse: https://vercel.com/docs/og-image-generation/og-image-api
-- Deploy pelo CLI: https://vercel.com/docs/cli/deploying-from-cli
+- [Open-Meteo](https://open-meteo.com/en/docs) — dados meteorológicos CC BY 4.0, com atribuição no cartão. API gratuita para uso não comercial sujeita a cotas.
+- [Geocodificação](https://open-meteo.com/en/docs/geocoding-api)
+- [Vercel Blob privado](https://vercel.com/docs/vercel-blob/private-storage) e [cotas](https://vercel.com/docs/vercel-blob/usage-and-pricing)
+- [Vercel Hobby](https://vercel.com/docs/plans/hobby)
+- [Vercel ImageResponse](https://vercel.com/docs/og-image-generation/og-image-api)
+- [Carl-bot Tags](https://docs.carl.gg/#/tagstriggers?id=tags)
+
+A previsão não substitui alertas meteorológicos oficiais.

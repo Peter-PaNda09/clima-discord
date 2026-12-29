@@ -6,4 +6,13 @@ error-preview.png
 coverage/
 live-preview.png
 
-.vercel
+# Memes pessoais: ficam no PC ou no Vercel Blob, não no GitHub.
+assets/memes/*
+!assets/memes/README.md
+!assets/memes/calor/
+!assets/memes/frio/
+!assets/memes/chuva/
+assets/memes/*/*
+!assets/memes/*/.gitkeep
+
+.env*

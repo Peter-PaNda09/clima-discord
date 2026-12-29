@@ -11,6 +11,8 @@ export type WeatherData = {
     apparent_temperature: NullableNumber; relative_humidity_2m: NullableNumber;
     wind_speed_10m: NullableNumber; weather_code: NullableNumber;
     is_day: NullableNumber;
+    // Acumulados no intervalo atual, em mm; interval em segundos.
+    interval?: number; precipitation?: NullableNumber; rain?: NullableNumber; showers?: NullableNumber;
   };
   daily: {
     time: string[]; weather_code: NullableNumber[];
@@ -93,9 +95,9 @@ export async function fetchWeather(location: Location): Promise<WeatherData> {
   const url = new URL("https://api.open-meteo.com/v1/forecast");
   url.search = new URLSearchParams({
     latitude: String(location.latitude), longitude: String(location.longitude),
-    current:"temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m",
+    current:"temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,precipitation,rain,showers",
     daily:"weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
-    timezone:"auto", forecast_days:"5", temperature_unit:"celsius", wind_speed_unit:"kmh",
+    timezone:"auto", forecast_days:"5", temperature_unit:"celsius", wind_speed_unit:"kmh", precipitation_unit:"mm",
   }).toString();
   const weather = await getJSON<WeatherData>(url);
   if (!weather.current || !weather.daily || !Array.isArray(weather.daily.time) || weather.daily.time.length < 5)

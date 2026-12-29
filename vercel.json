@@ -3,6 +3,6 @@
   "framework": null,
   "outputDirectory": "public",
   "functions": {
-    "api/clima.js": {"maxDuration": 25}
+    "api/clima.js": {"maxDuration": 25, "excludeFiles": "assets/memes/**"}
   }
 }

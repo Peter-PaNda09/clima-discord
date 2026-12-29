@@ -1,18 +1,20 @@
 {
   "name": "clima-discord",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "API de clima em PNG para tags do Carl-bot",
   "scripts": {
     "test": "node --import tsx --test tests/*.test.ts",
     "dev": "node --import tsx dev.ts",
     "check": "tsc --noEmit",
-    "build": "esbuild src/clima.ts --bundle --platform=node --format=esm --packages=external --jsx=automatic --outfile=api/clima.js"
+    "build": "esbuild src/clima.ts --bundle --platform=node --format=esm --packages=external --jsx=automatic --outfile=api/clima.js",
+    "memes:upload": "node --env-file=.env.local --import tsx scripts/upload-memes.ts"
   },
   "keywords": [],
   "author": "",
   "license": "MIT",
   "type": "module",
   "dependencies": {
+    "@vercel/blob": "3.0.1",
     "@vercel/og": "^1.4.0",
     "react": "^19.3.1"
   },
@@ -25,5 +27,8 @@
   },
   "engines": {
     "node": "24.x"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }
